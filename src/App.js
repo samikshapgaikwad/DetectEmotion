@@ -24,14 +24,28 @@ const App = () => {
     setLoading(true);
     setEmotion("");
 
-    // Simulate emotion detection API call
-    setTimeout(() => {
-      const emotions = ["Happy", "Sad", "Angry", "Neutral", "Surprised"];
-      const randomEmotion =
-        emotions[Math.floor(Math.random() * emotions.length)];
-      setEmotion(randomEmotion);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/predict", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `Request failed with ${res.status}`);
+      }
+
+      const data = await res.json();
+      setEmotion(data.emotion || "Unknown");
+    } catch (e) {
+      console.error(e);
+      alert(e.message || "Prediction failed");
+    } finally {
       setLoading(false);
-    }, 2000);
+    }
   };
 
   return (
